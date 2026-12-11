@@ -9,5 +9,5 @@
       ]
     }
   },
-  "postCreateCommand": "node --version && npm --version"
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y git-lfs && git lfs install && node --version && npm --version"
 }
