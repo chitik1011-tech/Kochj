@@ -1,0 +1,36 @@
+name: Run ChessTrainer source inspection
+on:
+  push:
+    paths:
+      - ".github/workflows/run-inspection.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Verify and extract source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s ChessTrainer-Maia-Maia3-fixed.zip
+          unzip -t ChessTrainer-Maia-Maia3-fixed.zip
+          unzip -l ChessTrainer-Maia-Maia3-fixed.zip > archive-list.txt
+          mkdir source
+          unzip -q ChessTrainer-Maia-Maia3-fixed.zip -d source
+          find source -maxdepth 4 -type f -printf '%p (%s bytes)\n' | sort > source-files.txt
+          find source -type f \( -name manifest.json -o -name package.json -o -name '*.js' -o -name '*.onnx' \) -printf '%p (%s bytes)\n' | sort > project-files.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chesstrainer-source-inspection
+          path: |
+            archive-list.txt
+            source-files.txt
+            project-files.txt
+            source/
+          if-no-files-found: error
+          retention-days: 7
