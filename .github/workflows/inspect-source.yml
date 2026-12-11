@@ -1,4 +1,4 @@
-name: Inspect ChessTrainer source
+name: Inspect ChessTrainer source (remote extraction)
 on:
   push:
     paths:
